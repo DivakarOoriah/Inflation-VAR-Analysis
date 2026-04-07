@@ -1,0 +1,195 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  \\Client\C$\Users\divakarooriah\Downloads\term project data clean2
+> .log
+  log type:  text
+ opened on:  17 Apr 2024, 18:06:56
+
+. ******************************************************
+. // US data cleaning //
+. ******************************************************
+. 
+. ** US Interest rate Data Cleaning**
+. import delimited "US_int2.csv", clear
+(2 vars, 192 obs)
+
+. gen numeric_date = date(date, "YMD")
+
+. format numeric_date %td
+
+. rename fedfunds US_int
+
+. order numeric_date US_int
+
+. order date numeric_date
+
+. keep if year(numeric_date) >= 2008 & year(numeric_date) <= 2023
+(0 observations deleted)
+
+. save "US_int2.dta", replace
+file US_int2.dta saved
+
+. 
+. ***US GDP Data Cleaning**
+. 
+. import excel "US_GDP.xlsx", sheet("Data") clear
+
+. rename A date
+
+. rename B nominalGDP
+
+. rename C realGDP
+
+. drop in 1 
+(1 observation deleted)
+
+. drop D E
+
+. destring nominalGDP, replace
+nominalGDP: all characters numeric; replaced as double
+(10 missing values generated)
+
+. destring realGDP, replace
+realGDP: all characters numeric; replaced as double
+(10 missing values generated)
+
+. gen numeric_date = date(date + " - 01", "YMD")
+(10 missing values generated)
+
+. format numeric_date %td
+
+. order numeric_date nominalGDP
+
+. keep if year(numeric_date) >= 2008 & year(numeric_date) <= 2023
+(203 observations deleted)
+
+. save "US_GDP.dta", replace
+file US_GDP.dta saved
+
+. 
+. ** US Unemp Data Cleaning**
+. import delimited "US_unemp.csv", clear
+(2 vars, 915 obs)
+
+. gen numeric_date = date(date, "YMD")
+
+. format numeric_date %td
+
+. rename unrate US_unemp
+
+. order numeric_date US_unemp
+
+. order date numeric_date 
+
+. drop date
+
+. keep if year(numeric_date) >= 2008 & year(numeric_date) <= 2023
+(723 observations deleted)
+
+. save "US_unemp.dta", replace
+file US_unemp.dta saved
+
+. 
+. 
+. ** CPI Data Cleaning**
+. import delimited "US_CPI.csv", clear
+(2 vars, 926 obs)
+
+. rename cpiaucsl US_CPI
+
+. gen numeric_date = date(date, "YMD")
+
+. format numeric_date %td
+
+. order numeric_date US_CPI
+
+. drop date
+
+. keep if year(numeric_date) >= 2008 & year(numeric_date) <= 2023
+(734 observations deleted)
+
+. save "US_CPI.dta", replace
+file US_CPI.dta saved
+
+. 
+. *******MERGES******
+. use "US_CPI.dta", clear
+
+. gen monthlydate = mofd(numeric_date)
+
+. 
+. merge 1:1 numeric_date using "US_GDP.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               192  (_merge==3)
+    -----------------------------------------
+
+. drop _merge
+
+. merge 1:1 numeric_date using "US_unemp.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               192  (_merge==3)
+    -----------------------------------------
+
+. drop _merge
+
+. merge 1:1 numeric_date using "US_int2.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                             0
+    matched                               192  (_merge==3)
+    -----------------------------------------
+
+. drop _merge
+
+. order date numeric_date
+
+. merge 1:1 monthlydate using "GSCP.dta"
+
+    Result                           # of obs.
+    -----------------------------------------
+    not matched                            48
+        from master                        48  (_merge==1)
+        from using                          0  (_merge==2)
+
+    matched                               144  (_merge==3)
+    -----------------------------------------
+
+. drop _merge
+
+. drop monthlydate
+
+. *******MERGES******
+. 
+. gen lowdummy = 1 if year(numeric_date) >= 2013 & year(numeric_date) <= 2015
+(156 missing values generated)
+
+. replace lowdummy = 0 if year(numeric_date) < 2013 | year(numeric_date) > 2015
+(156 real changes made)
+
+. gen hidummy = 1 if year(numeric_date) >= 2021
+(156 missing values generated)
+
+. replace hidummy = 0 if year(numeric_date) < 2021
+(156 real changes made)
+
+. 
+. save "US_merged.dta", replace
+file US_merged.dta saved
+
+. 
+. **Project Start**
+. 
+. log close
+      name:  <unnamed>
+       log:  \\Client\C$\Users\divakarooriah\Downloads\term project data clean2
+> .log
+  log type:  text
+ closed on:  17 Apr 2024, 18:07:08
+-------------------------------------------------------------------------------

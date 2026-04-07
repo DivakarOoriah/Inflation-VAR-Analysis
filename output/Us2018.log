@@ -1,0 +1,34 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  \\Client\C$\Users\divakarooriah\Downloads\Us2018.log
+  log type:  text
+ opened on:  17 Apr 2024, 17:34:14
+
+. 
+. use "US_merged.dta", clear
+file US_merged.dta not found
+r(601);
+
+end of do-file
+
+r(601);
+
+. do "C:\Users\ooriahdi\AppData\Local\Temp\2\STD19ec_000000.tmp"
+
+. cd "\\Client\C$\Users\divakarooriah\Desktop"
+\\Client\C$\Users\divakarooriah\Desktop
+
+. log using "Us2018.log", replace
+log file already open
+r(604);
+
+end of do-file
+
+r(604);
+
+. log close
+      name:  <unnamed>
+       log:  \\Client\C$\Users\divakarooriah\Downloads\Us2018.log
+  log type:  text
+ closed on:  17 Apr 2024, 17:34:33
+-------------------------------------------------------------------------------
